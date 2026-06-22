@@ -1,0 +1,37 @@
+.PHONY: up upd down stop build test lint format bash init-migrations migrate exec-migration
+
+up:              ## Start app + db (foreground)
+	docker compose up
+
+upd:             ## Start in detached mode
+	docker compose up -d
+
+down:            ## Stop and remove containers
+	docker compose down
+
+stop:            ## Stop without removing
+	docker compose stop
+
+build:           ## Rebuild images
+	docker compose build
+
+test:            ## Run tests
+	docker compose run --rm app uv run pytest
+
+lint:            ## Ruff check + autofix
+	docker compose run --rm app uv run ruff check --fix .
+
+format:          ## Ruff format
+	docker compose run --rm app uv run ruff format .
+
+bash:            ## Shell into the app container
+	docker compose exec app bash
+
+init-migrations: ## Alembic init (first time only)
+	docker compose run --rm app uv run alembic init -t async alembic
+
+migrate:         ## Create a migration: make migrate msg="add x"
+	docker compose run --rm app uv run alembic revision --autogenerate -m "$(msg)"
+
+exec-migration:  ## Apply pending migrations
+	docker compose run --rm app uv run alembic upgrade head
